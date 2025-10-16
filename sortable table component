@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sortable Employee Table</title>
+  <style>
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 600px;
+      margin: 20px auto;
+      font-family: Arial, sans-serif;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover {
+      background-color: #f0f0f0;
+    }
+    tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+    tr:hover {
+      background-color: #e0f7fa;
+    }
+    th.sorted-asc::after {
+      content: " ▲";
+      font-size: 0.7em;
+    }
+    th.sorted-desc::after {
+      content: " ▼";
+      font-size: 0.7em;
+    }
+  </style>
+</head>
+<body>
+  <table id="employeeTable">
+    <thead>
+      <tr>
+        <th data-key="name">Name</th>
+        <th data-key="department">Department</th>
+        <th data-key="salary">Salary</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const employeesData = [
+      { name: "Alice", department: "Engineering", salary: 70000 },
+      { name: "Bob", department: "Marketing", salary: 55000 },
+      { name: "Charlie", department: "Sales", salary: 60000 },
+      { name: "Diana", department: "Engineering", salary: 80000 },
+      { name: "Eve", department: "Marketing", salary: 62000 },
+    ];
+
+    let sortConfig = { key: null, direction: "asc" };
+
+    const tableBody = document.querySelector("#employeeTable tbody");
+    const headers = document.querySelectorAll("#employeeTable th");
+
+    function renderTable(data) {
+      tableBody.innerHTML = "";
+      data.forEach(({ name, department, salary }) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${name}</td>
+          <td>${department}</td>
+          <td>$${salary.toLocaleString()}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function sortBy(key) {
+      let direction = "asc";
+      if (sortConfig.key === key && sortConfig.direction === "asc") {
+        direction = "desc";
+      }
+
+      const sortedData = [...employeesData].sort((a, b) => {
+        if (a[key] < b[key]) return direction === "asc" ? -1 : 1;
+        if (a[key] > b[key]) return direction === "asc" ? 1 : -1;
+        return 0;
+      });
+
+      sortConfig = { key, direction };
+      updateHeaderClasses();
+      renderTable(sortedData);
+    }
+
+    function updateHeaderClasses() {
+      headers.forEach(th => th.classList.remove("sorted-asc", "sorted-desc"));
+      const activeHeader = [...headers].find(th => th.dataset.key === sortConfig.key);
+      if (activeHeader) {
+        activeHeader.classList.add(sortConfig.direction === "asc" ? "sorted-asc" : "sorted-desc");
+      }
+    }
+
+    headers.forEach(th => {
+      th.addEventListener("click", () => sortBy(th.dataset.key));
+    });
+
+    // Initial render
+    renderTable(employeesData);
+  </script>
+</body>
+</html>
